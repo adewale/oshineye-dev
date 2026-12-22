@@ -21,6 +21,8 @@ This is a static portfolio site deployed via Cloudflare Workers Static Assets (c
 
 **`site/`** — Source static assets. `index.html` and `styles.css` are hand-authored (not generated). The compiled `oshineye-config.js` and `garten.js` are build artifacts (gitignored). The build stages a byte-identical copy in `.cloudflare-assets/`, except for the private `_headers` recipe: duplicate `.html` reader rules are omitted because Cloudflare redirects them to clean URLs. This keeps the upload under Cloudflare's 100-rule limit without rewriting source export pins or changing served CSPs. See `docs/cloudflare-assets.md`.
 
+**Arcade** — `site/arcade.html` is `/arcade`. Each game is one self-contained page, `site/arcade/<name>.html`, served at `/arcade/<name>`. To add one, add the file, art in `site/img/arcade/`, and an `<article class="game">` in `site/arcade.html`; `check:cloudflare` fails if a game is not linked there. Do not hand-edit a game file: it is an exact copy of its source, so replace it whole. Giscard Punk's source is the artifact https://claude.ai/artifact/NHnhZnGr5RyiKvh8Vi2xqa. Its card copy comes from that page's own description. Avoid separate `.js` files for games: `site/_headers` caches `/*.js` for a year.
+
 **Garten dependency** — The `garten` npm package provides the animated garden. The build step copies its IIFE bundle (`dist/index.global.js`) into `site/garten.js`. It renders in a `#garden` div fixed to the bottom of the viewport.
 
 ## Design Conventions
