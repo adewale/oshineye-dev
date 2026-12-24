@@ -52,8 +52,8 @@ export async function checkCloudflareSite(origin) {
   }
   // Arcade games are self-contained pages: site/arcade/<name>.html is /arcade/<name>.
   const arcade = (await read('arcade.html')).toString();
-  const games = (await readdir(new URL('arcade/', site))).filter(file => file.endsWith('.html')).map(file => `/arcade/${file.slice(0, -5)}`);
-  assert.ok(games.length, 'the arcade must have a game');
+  // The folder is absent while the arcade is empty.
+  const games = (await readdir(new URL('arcade/', site)).catch(() => [])).filter(file => file.endsWith('.html')).map(file => `/arcade/${file.slice(0, -5)}`);
   for (const path of ['/arcade', ...games]) {
     if (path !== '/arcade') assert.ok(arcade.includes(`href="${path}"`), `${path} must be linked from /arcade`);
     const page = await get(path, false);
