@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arcade — Ade Oshineye</title>
+    <meta name="description" content="Games by Ade Oshineye, playable in the browser.">
+    <meta name="color-scheme" content="light">
+    <meta property="og:title" content="Arcade — Ade Oshineye">
+    <meta property="og:description" content="Games by Ade Oshineye, playable in the browser.">
+    <meta property="og:url" content="https://oshineye.dev/arcade">
+    <script src="https://use.typekit.net/dbg2jxe.js"></script>
+    <script>try{Typekit.load({ async: true });}catch(e){}</script>
+    <script>
+      try {
+        if (localStorage.getItem('oshineye-motion-seen')) {
+          document.documentElement.classList.add('seen-motion');
+        } else {
+          localStorage.setItem('oshineye-motion-seen', '1');
+        }
+      } catch (e) {}
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#content">Skip to content</a>
+
+    <header class="masthead-plate">
+        <div class="masthead">
+            <div class="title">
+                <h1 class="name">
+                    <span class="first" aria-label="Adewale">
+                        <span class="letter" style="--i:0">A</span><span class="letter" style="--i:1">d</span><span class="letter" style="--i:2">e</span><span class="letter" style="--i:3">w</span><span class="letter" style="--i:4">a</span><span class="letter" style="--i:5">l</span><span class="letter" style="--i:6">e</span>
+                    </span>
+                    <span class="last" aria-label="Oshineye">
+                        <span class="letter" style="--i:8">O</span><span class="letter" style="--i:9">s</span><span class="letter" style="--i:10">h</span><span class="letter" style="--i:11">i</span><span class="letter" style="--i:12">n</span><span class="letter" style="--i:13">e</span><span class="letter" style="--i:14">y</span><span class="letter" style="--i:15">e</span>
+                    </span>
+                </h1>
+                <p class="role">
+                    <span class="at"><a href="/" class="cloudflare-link">Back to oshineye.dev</a></span>
+                </p>
+            </div>
+
+            <div class="compact-title" aria-hidden="true">
+                <span class="compact-name">Adewale Oshineye</span>
+                <span class="compact-role">Arcade</span>
+            </div>
+        </div>
+    </header>
+
+    <main id="content" class="page project-page">
+        <section class="section reveal" aria-labelledby="arcade">
+            <div class="section-head">
+                <h2 id="arcade">Arcade</h2>
+            </div>
+
+            <article class="game">
+                <a class="game-frame" href="https://vaders.adewale-883.workers.dev" target="_blank" rel="noopener" aria-label="Play Vaders">
+                    <img src="/img/arcade/vaders.jpg" alt="Wave 1: rows of red, yellow and green aliens above three numbered shields and a blue ship, with a planet behind" width="1428" height="858">
+                </a>
+                <div class="game-copy">
+                    <h3 class="game-title">Vaders</h3>
+                    <p class="game-desc">Multiplayer Space Invaders clone. Play in your terminal or your browser.</p>
+                    <dl class="project-facts">
+                        <div><dt>Players</dt><dd>1–4</dd></div>
+                        <div><dt>Play together</dt><dd>Desktop, phone and terminal players can share a room</dd></div>
+                        <div><dt>On a phone</dt><dd>Landscape to play</dd></div>
+                    </dl>
+                    <p class="project-actions"><a class="github-cta" href="https://vaders.adewale-883.workers.dev" target="_blank" rel="noopener">Play</a></p>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <div id="garden" aria-hidden="true"></div>
+    <script src="/garten.js"></script>
+    <script src="/oshineye-config.js"></script>
+    <script>
+      const gartenConfig = OshineyeConfig.getGartenConfig('#garden');
+      document.documentElement.style.setProperty('--garden-accent', gartenConfig.colors.accent);
+      new Garten.Garten(gartenConfig);
+    </script>
+    <script>
+      (() => {
+        const masthead = document.querySelector('.masthead-plate');
+        const title = document.querySelector('.masthead .title');
+        const hiddenFocusables = title.querySelectorAll('a, button, input, textarea, select, [tabindex]');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const collapseAt = 180;
+        const expandAt = 80;
+        const progressRange = 150;
+        let compact = false;
+        let ticking = false;
+
+        function setHiddenFocusability(isCompact) {
+          hiddenFocusables.forEach((el) => {
+            if (isCompact) {
+              el.dataset.prevTabindex = el.getAttribute('tabindex') || '';
+              el.setAttribute('tabindex', '-1');
+            } else {
+              const previous = el.dataset.prevTabindex;
+              if (previous === '') el.removeAttribute('tabindex');
+              else if (previous != null) el.setAttribute('tabindex', previous);
+            }
+          });
+        }
+
+        function updateMasthead() {
+          const y = window.scrollY;
+          const raw = reduceMotion.matches ? (y >= collapseAt ? 1 : 0) : y / progressRange;
+          const progress = Math.min(Math.max(raw, 0), 1);
+          const inverse = 1 - progress;
+
+          masthead.style.setProperty('--masthead-progress', progress.toFixed(3));
+          masthead.style.setProperty('--masthead-inverse', inverse.toFixed(3));
+
+          let nextCompact = compact;
+          if (!compact && y >= collapseAt) nextCompact = true;
+          if (compact && y <= expandAt) nextCompact = false;
+
+          if (nextCompact !== compact) {
+            compact = nextCompact;
+            masthead.classList.toggle('is-compact', compact);
+            setHiddenFocusability(compact);
+          }
+          ticking = false;
+        }
+
+        function requestUpdate() {
+          if (!ticking) {
+            window.requestAnimationFrame(updateMasthead);
+            ticking = true;
+          }
+        }
+
+        window.addEventListener('scroll', requestUpdate, { passive: true });
+        reduceMotion.addEventListener?.('change', requestUpdate);
+        updateMasthead();
+      })();
+    </script>
+</body>
+</html>
